@@ -339,7 +339,10 @@ button:disabled {
 #training-chart canvas,
 #test-progress-chart canvas {
     display: block;
+    width: 100% !important;
+    height: auto !important;
     max-width: 100%;
+    flex-shrink: 0;
 }
 
 /* resultado da classificacao */
@@ -551,10 +554,17 @@ footer {
 
     #training-chart {
         padding: 8px;
+        min-height: 0;
     }
 
     #test-progress-chart {
         padding: 8px;
-        min-height: 190px;
+        min-height: 0;
+    }
+
+    #training-chart canvas,
+    #test-progress-chart canvas {
+        width: 100% !important;
+        height: auto !important;
     }
 }

@@ -30,6 +30,59 @@ const testChartDisplay =
     document.getElementById("test-progress-chart");
 
 
+// criar canvas em alta definicao
+function createChartCanvas(container, chartHeight) {
+    const canvas = document.createElement("canvas");
+
+    const styles = window.getComputedStyle(container);
+
+    const paddingLeft = parseFloat(styles.paddingLeft) || 0;
+    const paddingRight = parseFloat(styles.paddingRight) || 0;
+
+    const width = Math.max(
+        1,
+        container.clientWidth - paddingLeft - paddingRight
+    );
+
+    const pixelRatio = Math.min(
+        window.devicePixelRatio || 1,
+        3
+    );
+
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(chartHeight * pixelRatio);
+
+    canvas.style.width = "100%";
+    canvas.style.setProperty(
+        "height",
+        chartHeight + "px",
+        "important"
+    );
+    canvas.style.display = "block";
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.setTransform(
+        pixelRatio,
+        0,
+        0,
+        pixelRatio,
+        0,
+        0
+    );
+
+    container.innerHTML = "";
+    container.appendChild(canvas);
+
+    return {
+        canvas,
+        ctx,
+        width,
+        height: chartHeight
+    };
+}
+
+
 // carregar base de dados
 async function loadDataset() {
     try {
@@ -212,6 +265,7 @@ function drawSmoothLine(ctx, points) {
 
     if (points.length === 1) {
         ctx.lineTo(points[0].x, points[0].y);
+        ctx.stroke();
         return;
     }
 
@@ -253,21 +307,8 @@ function drawChartPoints(ctx, points, color) {
 
 // desenhar grafico de loss
 function drawLossChart() {
-    chartDisplay.innerHTML = "";
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 700;
-    canvas.height = 260;
-    canvas.style.width = "100%";
-    canvas.style.height = "260px";
-    canvas.style.display = "block";
-
-    chartDisplay.appendChild(canvas);
-
-    const ctx = canvas.getContext("2d");
-
-    const width = canvas.width;
-    const height = canvas.height;
+    const { ctx, width, height } =
+        createChartCanvas(chartDisplay, 260);
 
     const left = 55;
     const right = 25;
@@ -283,11 +324,13 @@ function drawLossChart() {
         ctx.fillStyle = "#94a3b8";
         ctx.font = "14px Arial";
         ctx.textAlign = "center";
+
         ctx.fillText(
             "O grafico aparecera durante o treinamento",
             width / 2,
             height / 2
         );
+
         ctx.textAlign = "left";
         return;
     }
@@ -449,21 +492,8 @@ function updateTestMetrics() {
 
 // desenhar grafico da acuracia acumulada
 function drawTestChart() {
-    testChartDisplay.innerHTML = "";
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 700;
-    canvas.height = 280;
-    canvas.style.width = "100%";
-    canvas.style.height = "280px";
-    canvas.style.display = "block";
-
-    testChartDisplay.appendChild(canvas);
-
-    const ctx = canvas.getContext("2d");
-
-    const width = canvas.width;
-    const height = canvas.height;
+    const { ctx, width, height } =
+        createChartCanvas(testChartDisplay, 280);
 
     const left = 55;
     const right = 25;
@@ -625,6 +655,13 @@ function drawTestChart() {
 
     ctx.textAlign = "left";
 }
+
+
+// redesenhar graficos quando a tela mudar de tamanho
+window.addEventListener("resize", () => {
+    drawLossChart();
+    drawTestChart();
+});
 
 
 // reiniciar contagem dos testes
