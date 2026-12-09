@@ -80,7 +80,7 @@ O laboratório funciona diretamente no navegador:
 
 
 <p align="center">
-  <a href="INSERIR_LINK_DO_GITHUB_PAGES">
+  <a href="https://19loren.github.io/neural-network-lab/">
     <img
       src="https://img.shields.io/badge/ACESSAR%20LABORAT%C3%93RIO-4263eb?style=for-the-badge&labelColor=4263eb"
       alt="Acessar laboratório"
