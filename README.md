@@ -116,6 +116,6 @@ neural-network-lab/
 
 ## ✦ Sobre o desenvolvimento
 
-Projeto desenvolvido por Loren Tavolaro (19loren) e Marília Themer (mfloriamthemer-code).
+Projeto desenvolvido por Loren Tavolaro [@19loren](https://github.com/19loren) e Marília Themer [mfloriamthemer-code](https://github.com/mfloriamthemer-code).
 
 Nosso objetivo é tornar o aprendizado sobre redes neurais mais acessível, aproximando a teoria da prática e incentivando a experimentação.
