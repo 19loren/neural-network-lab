@@ -32,8 +32,12 @@ let somModel = null;
 let somTraining = false;
 let selectedSomCell = null;
 let somTrainingStart = null;
+let somExperiments = [];
+let selectedSomExperiment = null;
+let somNutrientFilter = "principais";
+let somSelectedNutrients = [];
 
-// criar canvas em alta definicao
+// criar canvas
 function createChartCanvas(container, chartHeight) {
     const canvas = document.createElement("canvas");
     const styles = window.getComputedStyle(container);
@@ -142,7 +146,7 @@ function updateArchitecture() {
                 </div>
             </div>
             <p style="margin-top:20px;font-size:13px;font-weight:600;color:#64748b">
-                MLP Â· ${activation.toUpperCase()}
+                MLP - ${activation.toUpperCase()}
             </p>
         </div>`;
 }
@@ -410,7 +414,6 @@ function drawTestChart() {
     ctx.textAlign = "left";
 }
 
-// redesenhar graficos quando a tela mudar de tamanho
 window.addEventListener("resize", () => {
     if (chartDisplay) drawLossChart();
     if (testChartDisplay) drawTestChart();
@@ -597,7 +600,7 @@ async function classifyDigit() {
                     Previsao: ${predictedDigit}
                 </h2>
                 <p style="text-align:center;margin-bottom:14px">
-                    Digito correto: ${realDigit} Â· ${wasCorrect ? "Acertou!" : "Nao acertou"}
+                    Digito correto: ${realDigit} - ${wasCorrect ? "Acertou!" : "Nao acertou"}
                 </p>
                 <h4 style="margin-bottom:10px">Probabilidade por classe</h4>
                 ${probabilityBars}
@@ -631,8 +634,7 @@ async function classifyDigit() {
 window.trainModel = trainModel;
 window.classifyDigit = classifyDigit;
 
-// -------------------- desafio nao supervisionado - som --------------------
-
+// desafio nao supervisionado - som
 const somElements = {
     grid: document.getElementById("som-grid-size"),
     learningRate: document.getElementById("som-learning-rate"),
@@ -650,9 +652,71 @@ const somElements = {
     activeNeurons: document.getElementById("som-active-neurons"),
     trainingTime: document.getElementById("som-training-time"),
     details: document.getElementById("som-cluster-details"),
+    nutrientProfile: document.getElementById("som-nutrient-profile"),
+    neighbors: document.getElementById("som-neighbor-analysis"),
+    componentSelect: document.getElementById("som-component-select"),
+    componentMap: document.getElementById("som-component-map"),
+    history: document.getElementById("som-experiment-history"),
     compareButton: document.getElementById("som-compare-btn"),
     comparison: document.getElementById("som-comparison")
 };
+
+// identificar os principais nutrientes para a visualizacao inicial e p personalizar
+function getPrincipalNutrientIndexes() {
+    if (!somData || !somData.featureNames) return [];
+
+    const keywords =
+        /energia|caloria|proteina|carboidrato|lipidio|gordura|fibra|sodio/i;
+
+    const indexes = somData.featureNames
+        .map((name, index) => {
+            const label = getFeatureLabel(name)
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+
+            return { index, label };
+        })
+        .filter(item => keywords.test(item.label))
+        .map(item => item.index);
+
+    return indexes.length
+        ? indexes
+        : somData.featureNames.map((_, index) => index).slice(0, 5);
+}
+
+// filtro de nutrientes
+somElements.nutrientProfile.addEventListener("change", event => {
+    if (event.target.id === "som-nutrient-filter") {
+        somNutrientFilter = event.target.value;
+
+        if (somNutrientFilter === "personalizar" &&
+            somSelectedNutrients.length === 0) {
+            somSelectedNutrients = getPrincipalNutrientIndexes();
+        }
+
+        if (selectedSomCell !== null) {
+            renderSomNutrientProfile(selectedSomCell);
+        }
+    }
+
+    if (event.target.classList.contains("som-nutrient-checkbox")) {
+        const index = Number(event.target.value);
+
+        if (event.target.checked) {
+            if (!somSelectedNutrients.includes(index)) {
+                somSelectedNutrients.push(index);
+            }
+        } else {
+            somSelectedNutrients = somSelectedNutrients.filter(
+                item => item !== index
+            );
+        }
+
+        if (selectedSomCell !== null) {
+            renderSomNutrientProfile(selectedSomCell);
+        }
+    }
+});
 
 function parseCSVLine(line) {
     const result = [];
@@ -930,12 +994,12 @@ function renderSomArchitecture(targetModel) {
         <div style="width:100%">
             <div style="display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap">
                 <div>
-                    <strong style="display:block;color:#8b5cf6;font-size:30px">${size} Ã ${size}</strong>
-                    <span style="color:#64748b;font-size:11px">Grade de neurÃ´nios</span>
+                    <strong style="display:block;color:#8b5cf6;font-size:30px">${size} x ${size}</strong>
+                    <span style="color:#64748b;font-size:11px">Grade de neuronios</span>
                 </div>
                 <div>
                     <strong style="display:block;color:#4263eb;font-size:30px">${count}</strong>
-                    <span style="color:#64748b;font-size:11px">NeurÃ´nios no mapa</span>
+                    <span style="color:#64748b;font-size:11px">Neuronios no mapa</span>
                 </div>
                 <div>
                     <strong style="display:block;color:#10b981;font-size:30px">${targetModel.featureCount}</strong>
@@ -943,7 +1007,7 @@ function renderSomArchitecture(targetModel) {
                 </div>
             </div>
             <p style="margin-top:16px;color:#64748b;font-size:11px">
-                Cada neurÃ´nio possui um vetor de pesos com ${targetModel.featureCount} dimensoes.
+                Cada neuronio possui um vetor de pesos com ${targetModel.featureCount} dimensoes.
             </p>
         </div>`;
 }
@@ -1058,46 +1122,461 @@ function renderSomMetrics(targetModel) {
         (targetModel.elapsed / 1000).toFixed(2) + " s";
 }
 
+// mostrar detalhes da gaveta selecionada
 function showSomCell(index) {
     if (!somModel || index < 0 || index >= somModel.assignments.length) return;
 
     selectedSomCell = index;
-    const row = Math.floor(index / somModel.size) + 1;
-    const col = (index % somModel.size) + 1;
-    const items = somModel.assignments[index];
 
-    if (!items || items.length === 0) {
-        somElements.details.innerHTML = `
-            <strong style="color:#334155">Neuronio ${row}, ${col}</strong>
-            <p style="margin-top:8px">Nenhum alimento foi associado a esta regiao.</p>`;
-        return;
-    }
+    const size = somModel.size;
+    const row = Math.floor(index / size);
+    const col = index % size;
+    const items = somModel.assignments[index] || [];
 
-    const counts = new Map();
-    items.forEach(item => counts.set(item.group, (counts.get(item.group) || 0) + 1));
-    const groups = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const groupCounts = new Map();
 
-    const list = items.slice(0, 12).map(item =>
-        `<li style="margin:5px 0">${escapeHTML(item.description)}
-        <span style="color:#94a3b8">(${escapeHTML(item.group)})</span></li>`
-    ).join("");
+    items.forEach(item => {
+        groupCounts.set(item.group, (groupCounts.get(item.group) || 0) + 1);
+    });
+
+    const groups = [...groupCounts.entries()]
+        .sort((a, b) => b[1] - a[1]);
+
+    const groupHTML = groups.length
+        ? groups.slice(0, 6).map(([group, count]) => `
+            <span style="
+                padding:5px 8px;
+                background:#f1edff;
+                border-radius:6px;
+                color:#6846b8;
+                font-size:10px">
+                ${escapeHTML(group)} - ${count}
+            </span>
+        `).join("")
+        : "<span style='color:#94a3b8;font-size:11px'>Nenhum grupo associado.</span>";
+
+    const foodHTML = items.length
+        ? items.slice(0, 12).map(item => `
+            <li>
+                ${escapeHTML(item.description)}
+                <span style="color:#94a3b8">
+                    (${escapeHTML(item.group)})
+                </span>
+            </li>
+        `).join("")
+        : "<li>Nenhum alimento associado a esta gaveta.</li>";
 
     somElements.details.innerHTML = `
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <strong style="color:#334155">Neuronio ${row}, ${col}</strong>
-            <span style="color:#8b5cf6;font-weight:700">${items.length} alimento(s)</span>
+            <strong style="color:#334155">
+                Gaveta ${row + 1}, ${col + 1}
+            </strong>
+            <span style="color:#8b5cf6;font-weight:700">
+                ${items.length} alimento(s)
+            </span>
         </div>
-        <p style="margin:8px 0;color:#64748b">Grupos mais frequentes nesta regiao</p>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
-            ${groups.slice(0, 5).map(([group, count]) =>
-                `<span style="padding:5px 8px;background:#f1edff;border-radius:6px;color:#6846b8;font-size:10px">
-                    ${escapeHTML(group)} Â· ${count}
-                </span>`
-            ).join("")}
+
+        <p style="margin:10px 0;color:#64748b">
+            Distribuicao dos grupos encontrados nesta gaveta
+        </p>
+
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+            ${groupHTML}
         </div>
+
         <strong style="color:#334155">Alimentos associados</strong>
-        <ul style="padding-left:18px;margin-top:7px">${list}</ul>
-        ${items.length > 12 ? `<p style="margin-top:8px;color:#94a3b8">Exibindo 12 de ${items.length} alimentos.</p>` : ""}`;
+
+        <ul class="som-food-list">
+            ${foodHTML}
+        </ul>
+
+        ${items.length > 12 ? `
+            <p style="margin-top:8px;color:#94a3b8">
+                Exibindo 12 de ${items.length} alimentos.
+            </p>
+        ` : ""}
+    `;
+
+    renderSomNutrientProfile(index);
+    renderSomNeighbors(index);
+}
+
+function getFeatureLabel(featureName) {
+    return featureName
+        .replace(/^n_/, "")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+function renderSomNutrientProfile(index) {
+    if (!somModel || !somData || !somElements.nutrientProfile) return;
+
+    const items = somModel.assignments[index] || [];
+
+    if (items.length === 0) {
+        somElements.nutrientProfile.innerHTML = `
+            <p>Esta gaveta nao possui alimentos associados para calcular medias.</p>
+            <label for="som-nutrient-filter"
+                style="display:block;font-size:12px;font-weight:600;margin:12px 0 7px">
+                Nutrientes exibidos
+            </label>
+            <select id="som-nutrient-filter"
+                style="width:100%;padding:9px;border:1px solid #dbe1ea;border-radius:8px;background:white">
+                <option value="principais" ${somNutrientFilter === "principais" ? "selected" : ""}>Principais</option>
+                <option value="todos" ${somNutrientFilter === "todos" ? "selected" : ""}>Todos</option>
+                <option value="personalizar" ${somNutrientFilter === "personalizar" ? "selected" : ""}>Personalizar</option>
+            </select>`;
+        return;
+    }
+
+    const averages = somData.featureNames.map((name, featureIndex) => {
+        const average = items.reduce(
+            (sum, item) => sum + item.features[featureIndex], 0
+        ) / items.length;
+
+        return {
+            index: featureIndex,
+            label: getFeatureLabel(name),
+            value: average
+        };
+    });
+
+    const principalIndexes = getPrincipalNutrientIndexes();
+
+    let visibleItems = averages;
+
+    if (somNutrientFilter === "principais") {
+        visibleItems = averages.filter(item =>
+            principalIndexes.includes(item.index)
+        );
+    }
+
+    if (somNutrientFilter === "personalizar") {
+        visibleItems = averages.filter(item =>
+            somSelectedNutrients.includes(item.index)
+        );
+    }
+
+    const maxValue = Math.max(
+        ...visibleItems.map(item => Math.abs(item.value)),
+        0.000001
+    );
+
+    const checkboxes = somNutrientFilter === "personalizar"
+        ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:12px 0">
+                ${averages.map(item => `
+                    <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b">
+                        <input
+                            type="checkbox"
+                            class="som-nutrient-checkbox"
+                            value="${item.index}"
+                            ${somSelectedNutrients.includes(item.index) ? "checked" : ""}
+                        >
+                        ${escapeHTML(item.label)}
+                    </label>
+                `).join("")}
+            </div>
+        `
+        : "";
+
+    const bars = visibleItems.length
+        ? visibleItems.map(item => {
+            const width = Math.min(
+                100,
+                Math.abs(item.value) / maxValue * 100
+            );
+
+            return `
+                <div class="som-nutrient-item">
+                    <span class="som-nutrient-name">
+                        ${escapeHTML(item.label)}
+                    </span>
+
+                    <div class="som-nutrient-track">
+                        <div
+                            class="som-nutrient-fill"
+                            style="width:${width}%">
+                        </div>
+                    </div>
+
+                    <span class="som-nutrient-value">
+                        ${item.value.toFixed(3)}
+                    </span>
+                </div>
+            `;
+        }).join("")
+        : "<p style='color:#94a3b8;font-size:12px'>Selecione pelo menos um nutriente.</p>";
+
+    somElements.nutrientProfile.innerHTML = `
+        <div style="margin-bottom:14px">
+            <label for="som-nutrient-filter"
+                style="display:block;font-size:12px;font-weight:600;margin-bottom:7px">
+                Nutrientes exibidos
+            </label>
+
+            <select id="som-nutrient-filter"
+                style="width:100%;padding:9px;border:1px solid #dbe1ea;border-radius:8px;background:white">
+                <option value="principais" ${somNutrientFilter === "principais" ? "selected" : ""}>
+                    Principais
+                </option>
+                <option value="todos" ${somNutrientFilter === "todos" ? "selected" : ""}>
+                    Todos
+                </option>
+                <option value="personalizar" ${somNutrientFilter === "personalizar" ? "selected" : ""}>
+                    Personalizar
+                </option>
+            </select>
+
+            ${checkboxes}
+        </div>
+
+        <div>
+            ${bars}
+        </div>
+    `;
+}
+
+function renderSomNeighbors(index) {
+    if (!somModel) return;
+
+    const size = somModel.size;
+    const row = Math.floor(index / size);
+    const col = index % size;
+
+    const positions = [
+        { name: "Acima", row: row - 1, col },
+        { name: "Abaixo", row: row + 1, col },
+        { name: "Esquerda", row, col: col - 1 },
+        { name: "Direita", row, col: col + 1 }
+    ];
+
+    const validNeighbors = positions.filter(position =>
+        position.row >= 0 &&
+        position.row < size &&
+        position.col >= 0 &&
+        position.col < size
+    );
+
+    somElements.neighbors.innerHTML = validNeighbors.map(position => {
+        const neighborIndex = position.row * size + position.col;
+        const neighborItems = somModel.assignments[neighborIndex] || [];
+
+        const distance = Math.sqrt(
+            distanceSquared(
+                somModel.weights[index],
+                somModel.weights[neighborIndex]
+            )
+        );
+
+        return `
+            <div class="som-neighbor-item">
+                <strong>${position.name}</strong>
+                <span>Gaveta ${position.row + 1}, ${position.col + 1}</span>
+                <span>${neighborItems.length} alimento(s)</span>
+                <span>Distancia: ${distance.toFixed(3)}</span>
+            </div>
+        `;
+    }).join("");
+}
+
+function setupSomComponentSelector() {
+    if (!somData || !somElements.componentSelect) return;
+
+    somElements.componentSelect.innerHTML = somData.featureNames
+        .map((name, index) => `
+            <option value="${index}">
+                ${escapeHTML(getFeatureLabel(name))}
+            </option>
+        `).join("");
+
+    somElements.componentSelect.disabled = false;
+    renderSomComponentPlane();
+}
+
+function renderSomComponentPlane() {
+    if (!somModel || !somData) return;
+
+    const featureIndex = Number(somElements.componentSelect.value);
+
+    if (!Number.isInteger(featureIndex) ||
+        featureIndex < 0 ||
+        featureIndex >= somModel.featureCount) {
+        return;
+    }
+
+    const size = somModel.size;
+    const cellSize = Math.max(14, Math.min(34, Math.floor(310 / size)));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = size * cellSize;
+    canvas.height = size * cellSize;
+    canvas.style.width = "100%";
+    canvas.style.maxWidth = `${size * cellSize}px`;
+    canvas.style.height = "auto";
+
+    const ctx = canvas.getContext("2d");
+
+    const values = somModel.weights.map(weight => weight[featureIndex]);
+    const minimum = Math.min(...values);
+    const maximum = Math.max(...values);
+    const range = maximum - minimum || 1;
+
+    values.forEach((value, index) => {
+        const normalized = (value - minimum) / range;
+
+        const red = Math.round(66 + normalized * 110);
+        const green = Math.round(99 + normalized * 40);
+        const blue = Math.round(235 - normalized * 90);
+
+        const row = Math.floor(index / size);
+        const col = index % size;
+
+        ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+        ctx.fillRect(
+            col * cellSize,
+            row * cellSize,
+            cellSize,
+            cellSize
+        );
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(
+            col * cellSize,
+            row * cellSize,
+            cellSize,
+            cellSize
+        );
+
+        if (selectedSomCell === index) {
+            ctx.strokeStyle = "#111827";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(
+                col * cellSize + 1.5,
+                row * cellSize + 1.5,
+                cellSize - 3,
+                cellSize - 3
+            );
+        }
+    });
+
+    somElements.componentMap.innerHTML = "";
+    somElements.componentMap.appendChild(canvas);
+
+    const legend = document.createElement("div");
+    legend.style.cssText = `
+        display:flex;
+        justify-content:space-between;
+        width:100%;
+        max-width:${size * cellSize}px;
+        margin-top:10px;
+        color:#64748b;
+        font-size:10px;
+    `;
+
+    legend.innerHTML = `
+        <span>Menor valor: ${minimum.toFixed(3)}</span>
+        <strong>${escapeHTML(getFeatureLabel(somData.featureNames[featureIndex]))}</strong>
+        <span>Maior valor: ${maximum.toFixed(3)}</span>
+    `;
+
+    somElements.componentMap.appendChild(legend);
+}
+
+function saveSomExperiment() {
+    if (!somModel) return;
+
+    const experiment = {
+        id: Date.now() + Math.random(),
+        date: new Date().toLocaleTimeString("pt-BR"),
+        size: somModel.size,
+        learningRate: Number(somElements.learningRate.value),
+        iterations: Number(somElements.iterations.value),
+        radius: Number(somElements.radius.value),
+        quantizationError: somModel.quantizationError,
+        topographicError: somModel.topographicError,
+        activeCount: somModel.activeCount,
+        elapsed: somModel.elapsed,
+        weights: somModel.weights.map(weight => weight.slice()),
+        hits: somModel.hits.slice(),
+        assignments: somModel.assignments.map(items => items.slice()),
+        featureCount: somModel.featureCount
+    };
+
+    somExperiments.push(experiment);
+    renderSomExperimentHistory();
+}
+
+function renderSomExperimentHistory() {
+    if (!somElements.history) return;
+
+    if (somExperiments.length === 0) {
+        somElements.history.textContent =
+            "Seus treinamentos aparecerao aqui depois de realizados.";
+        return;
+    }
+
+    somElements.history.innerHTML = somExperiments
+        .map((experiment, index) => `
+            <div class="som-experiment-item">
+                <strong>
+                    Experimento ${index + 1} - ${experiment.size} - ${experiment.size}
+                </strong>
+
+                <p>
+                    Realizado as ${experiment.date}
+                    - Taxa ${experiment.learningRate}
+                    - ${experiment.iterations.toLocaleString("pt-BR")} iteracoes
+                    - Raio ${experiment.radius}
+                </p>
+
+                <p>
+                    QE ${experiment.quantizationError.toFixed(4)}
+                    - TE ${(experiment.topographicError * 100).toFixed(2)}%
+                    - ${experiment.activeCount} neuronios ativos
+                </p>
+
+                <button
+                    type="button"
+                    data-experiment-index="${index}">
+                    Visualizar este mapa
+                </button>
+            </div>
+        `).join("");
+}
+
+function loadSomExperiment(index) {
+    const experiment = somExperiments[index];
+    if (!experiment) return;
+
+    somModel = {
+        size: experiment.size,
+        featureCount: experiment.featureCount,
+        weights: experiment.weights.map(weight => weight.slice()),
+        hits: experiment.hits.slice(),
+        assignments: experiment.assignments.map(items => items.slice()),
+        quantizationError: experiment.quantizationError,
+        topographicError: experiment.topographicError,
+        activeCount: experiment.activeCount,
+        elapsed: experiment.elapsed
+    };
+
+    selectedSomCell = null;
+    selectedSomExperiment = index;
+
+    somElements.grid.value = String(experiment.size);
+    somElements.learningRate.value = String(experiment.learningRate);
+    somElements.iterations.value = String(experiment.iterations);
+    somElements.radius.value = String(experiment.radius);
+
+    renderSom();
+
+    somElements.status.textContent =
+        `Visualizando o experimento ${index + 1} do historico.`;
+
+    somElements.details.textContent =
+        "Selecione uma gaveta do mapa para explorar seus alimentos.";
 }
 
 function escapeHTML(value) {
@@ -1112,14 +1591,25 @@ function escapeHTML(value) {
 
 function renderSom() {
     if (!somModel) return;
+
     renderSomArchitecture(somModel);
     renderSomActivationMap(somModel);
     renderSomUMatrix(somModel);
     renderSomMetrics(somModel);
+
     somElements.resetButton.disabled = false;
     somElements.compareButton.disabled = false;
+
+    setupSomComponentSelector();
+
     somElements.details.textContent =
-        "Selecione uma celula do mapa de ativacao para explorar os alimentos.";
+        "Selecione uma gaveta do mapa de ativacao para explorar os alimentos.";
+
+    somElements.nutrientProfile.textContent =
+        "Selecione uma gaveta para visualizar as medias nutricionais.";
+
+    somElements.neighbors.textContent =
+        "Selecione uma gaveta para analisar seus vizinhos.";
 }
 
 async function trainSom() {
@@ -1139,6 +1629,7 @@ async function trainSom() {
 
     try {
         somTrainingStart = performance.now();
+
         somModel = await trainSomModel(
             size,
             rate,
@@ -1146,19 +1637,30 @@ async function trainSom() {
             radius,
             somData.rows,
             progress => {
-                somElements.progress.style.width = (progress * 100).toFixed(1) + "%";
+                somElements.progress.style.width =
+                    (progress * 100).toFixed(1) + "%";
+
                 somElements.status.textContent =
                     `Treinando mapa... ${(progress * 100).toFixed(0)}%`;
             }
         );
 
+        selectedSomCell = null;
+        selectedSomExperiment = null;
+
         renderSom();
+        saveSomExperiment();
+
         somElements.status.textContent =
             "Treinamento concluido. Explore as regioes do mapa.";
+
         somElements.progress.style.width = "100%";
+
     } catch (error) {
         console.error("Erro no treinamento SOM:", error);
-        somElements.status.textContent = "Erro no treinamento: " + error.message;
+        somElements.status.textContent =
+            "Erro no treinamento: " + error.message;
+
     } finally {
         somTraining = false;
         somElements.trainButton.disabled = false;
@@ -1172,20 +1674,43 @@ function resetSom() {
 
     somModel = null;
     selectedSomCell = null;
+    selectedSomExperiment = null;
+
     somElements.progress.style.width = "0%";
-    somElements.status.textContent = "Experimento reiniciado. Configure os parametros e treine novamente.";
+    somElements.status.textContent =
+        "Experimento reiniciado. Configure os parametros e treine novamente.";
+
     somElements.architecture.textContent =
         "Configure e treine a rede para visualizar sua arquitetura.";
-    somElements.activationMap.textContent = "O mapa de ativacao aparecera aqui.";
-    somElements.uMatrix.textContent = "A U-Matrix aparecera aqui.";
+
+    somElements.activationMap.textContent =
+        "O mapa de ativacao aparecera aqui.";
+
+    somElements.uMatrix.textContent =
+        "A U-Matrix aparecera aqui.";
+
     somElements.quantization.textContent = "--";
     somElements.topographic.textContent = "--";
     somElements.activeNeurons.textContent = "--";
     somElements.trainingTime.textContent = "--";
+
     somElements.details.textContent =
         "Treine o mapa e selecione uma regiao para explorar os agrupamentos.";
-    somElements.comparison.textContent =
-        "Os resultados da comparacao aparecerao aqui.";
+
+    somElements.nutrientProfile.textContent =
+        "Selecione uma gaveta para visualizar as medias nutricionais.";
+
+    somElements.neighbors.textContent =
+        "Selecione uma gaveta para analisar seus vizinhos.";
+
+    somElements.componentSelect.innerHTML =
+        "<option value=''>Treine a SOM primeiro</option>";
+
+    somElements.componentSelect.disabled = true;
+
+    somElements.componentMap.textContent =
+        "O mapa por caracteristica aparecera aqui.";
+
     somElements.resetButton.disabled = true;
     somElements.compareButton.disabled = true;
 }
@@ -1210,7 +1735,7 @@ async function compareSomArchitectures() {
     try {
         for (const size of sizes) {
             somElements.comparison.textContent =
-                `Treinando e avaliando mapa ${size} Ã ${size}...`;
+                `Treinando e avaliando mapa ${size} x ${size}...`;
 
             const result = await trainSomModel(
                 size, rate, iterations, radius, somData.rows,
@@ -1248,7 +1773,7 @@ async function compareSomArchitectures() {
                     <tbody>
                         ${results.map(result => `
                             <tr style="border-bottom:1px solid #edf0f5">
-                                <td style="padding:9px;font-weight:700">${result.size} Ã ${result.size}</td>
+                                <td style="padding:9px;font-weight:700">${result.size} x ${result.size}</td>
                                 <td style="padding:9px">${result.qe.toFixed(4)}</td>
                                 <td style="padding:9px">${(result.te * 100).toFixed(2)}%</td>
                                 <td style="padding:9px">${result.active} / ${result.total}</td>
@@ -1285,6 +1810,17 @@ async function compareSomArchitectures() {
 somElements.trainButton.addEventListener("click", trainSom);
 somElements.resetButton.addEventListener("click", resetSom);
 somElements.compareButton.addEventListener("click", compareSomArchitectures);
+somElements.componentSelect.addEventListener("change", () => {
+    renderSomComponentPlane();
+});
+
+somElements.history.addEventListener("click", event => {
+    const button = event.target.closest("[data-experiment-index]");
+    if (!button) return;
+
+    const index = Number(button.dataset.experimentIndex);
+    loadSomExperiment(index);
+});
 
 // permitir selecionar celulas dos mapas
 somElements.activationMap.addEventListener("click", event => {
@@ -1296,11 +1832,18 @@ somElements.activationMap.addEventListener("click", event => {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
+
     const col = Math.floor((x / rect.width) * somModel.size);
     const row = Math.floor((y / rect.height) * somModel.size);
 
-    if (row >= 0 && row < somModel.size && col >= 0 && col < somModel.size) {
+    if (
+        row >= 0 &&
+        row < somModel.size &&
+        col >= 0 &&
+        col < somModel.size
+    ) {
         showSomCell(row * somModel.size + col);
+        renderSomComponentPlane();
     }
 });
 

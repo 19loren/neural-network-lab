@@ -917,3 +917,372 @@ footer {
         width: min(270px, calc(100vw - 35px));
     }
 }
+
+/* exploracao detalhada dos neuronios */
+.som-explorer {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 15px;
+}
+
+.som-explorer-card {
+    min-width: 0;
+    padding: 16px;
+    background: #fafbfe;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.som-explorer-card h4 {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.som-explorer-card p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.som-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin: 13px 0;
+}
+
+.som-detail-stat {
+    padding: 11px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.som-detail-stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.som-detail-stat strong {
+    display: block;
+    color: var(--purple);
+    font-size: 18px;
+    margin-top: 3px;
+}
+
+.som-food-list {
+    padding-left: 18px;
+    margin-top: 9px;
+}
+
+.som-food-list li {
+    color: #475569;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 5px;
+}
+
+.som-nutrient-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.som-nutrient-item {
+    display: grid;
+    grid-template-columns: minmax(85px, 0.8fr) minmax(70px, 1.5fr) 45px;
+    align-items: center;
+    gap: 9px;
+}
+
+.som-nutrient-name {
+    color: #64748b;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.som-nutrient-track {
+    height: 8px;
+    background: #e9edf5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.som-nutrient-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #4263eb);
+    border-radius: 20px;
+}
+
+.som-nutrient-value {
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.som-component-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.som-component-controls label {
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.som-component-controls select {
+    min-width: 180px;
+    max-width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #dce2ec;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #293548;
+    font-size: 11px;
+}
+
+.som-component-map {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 180px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #edf0f5;
+    border-radius: 8px;
+    overflow: auto;
+}
+
+.som-component-map canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.som-neighbor-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.som-neighbor-item {
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.som-neighbor-item strong {
+    display: block;
+    color: #475569;
+    font-size: 11px;
+}
+
+.som-neighbor-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.som-experiment-history {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.som-experiment-item {
+    padding: 13px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.som-experiment-item strong {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.som-experiment-item p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.som-experiment-item button {
+    margin-top: 9px;
+    padding: 8px 11px;
+    font-size: 10px;
+    background: #eef2ff;
+    color: var(--primary);
+}
+
+.som-experiment-item button:hover:not(:disabled) {
+    background: #e1e8ff;
+    color: var(--primary-dark);
+    box-shadow: none;
+}
+
+.som-map canvas {
+    cursor: crosshair;
+}
+
+@media (max-width: 650px) {
+    .som-explorer {
+        grid-template-columns: 1fr;
+    }
+
+    .som-detail-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .som-component-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .som-component-controls select {
+        width: 100%;
+    }
+}
+
+/* filtro e personalizacao dos nutrientes */
+#som-nutrient-profile {
+    min-width: 0;
+}
+
+#som-nutrient-filter {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dce2ec;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#som-nutrient-filter:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.10);
+}
+
+/* opcoes de nutrientes personalizados */
+#som-nutrient-profile .som-nutrient-checkbox {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    accent-color: var(--purple);
+    cursor: pointer;
+}
+
+#som-nutrient-profile label:has(.som-nutrient-checkbox) {
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+#som-nutrient-profile label:has(.som-nutrient-checkbox):hover {
+    background: #f5f3ff;
+    border-color: #d8ccff;
+}
+
+/* ajuste das barras de nutrientes */
+.som-nutrient-list {
+    min-width: 0;
+}
+
+.som-nutrient-item {
+    min-width: 0;
+}
+
+.som-nutrient-name {
+    line-height: 1.4;
+}
+
+.som-nutrient-track {
+    position: relative;
+}
+
+.som-nutrient-fill {
+    transition: width 0.35s ease;
+}
+
+/* adaptacao do perfil nutricional */
+@media (max-width: 650px) {
+    .som-nutrient-item {
+        grid-template-columns: minmax(75px, 0.8fr) minmax(55px, 1.2fr) 42px;
+        gap: 7px;
+    }
+
+    #som-nutrient-profile label:has(.som-nutrient-checkbox) {
+        min-width: 0;
+        font-size: 10px !important;
+    }
+}
+
+#som-experiment-history,
+#som-component-map,
+#som-nutrient-profile,
+#som-neighbor-analysis {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+#som-experiment-history,
+#som-component-map,
+#som-nutrient-profile,
+#som-neighbor-analysis {
+    text-align: left;
+}
+
+/* mensagens dentro dos paineis */
+#som-experiment-history > p,
+#som-component-map > p,
+#som-nutrient-profile > p,
+#som-neighbor-analysis > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+#som-component-map {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+#som-nutrient-profile {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+#som-neighbor-analysis {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+#som-experiment-history {
+    font-size: 11px;
+    color: var(--muted);
+}
