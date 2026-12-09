@@ -8,182 +8,461 @@
     <link rel="stylesheet" href="style.css">
 
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-    <script src="script.js?v=5" defer></script>
+    <script src="script.js?v=7" defer></script>
 </head>
 
 <body>
 
     <header class="header">
-        <div>
-            <span class="tag">WORKSHOP</span>
-            <h1>Neural Network Lab</h1>
-            <p>Explore, treine e entenda como uma rede neural aprende.</p>
+        <div class="header-content">
+            <div>
+                <span class="tag">WORKSHOP</span>
+                <h1>Neural Network Lab</h1>
+                <p>Explore, treine e entenda como uma rede neural aprende.</p>
+            </div>
+
+            <div class="challenge-menu">
+                <button
+                    id="menu-toggle"
+                    class="menu-toggle"
+                    type="button"
+                    aria-label="Abrir menu de desafios"
+                    aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div id="menu-dropdown" class="menu-dropdown" hidden>
+                    <button
+                        class="menu-option active"
+                        type="button"
+                        data-challenge="supervised">
+                        <span class="menu-number">01</span>
+                        <span>
+                            <strong>Supervisionado</strong>
+                            <small>Reconhecimento de dígitos</small>
+                        </span>
+                    </button>
+
+                    <button
+                        class="menu-option"
+                        type="button"
+                        data-challenge="unsupervised">
+                        <span class="menu-number">02</span>
+                        <span>
+                            <strong>Não supervisionado</strong>
+                            <small>Mapa auto-organizável (SOM)</small>
+                        </span>
+                    </button>
+                </div>
+            </div>
         </div>
     </header>
 
     <main class="container">
 
-        <section class="intro">
-            <span class="section-label">DESAFIO 01 - APRENDIZADO SUPERVISIONADO</span>
-            <h2>Reconhecimento de dígitos</h2>
-            <p>
-                Treine uma rede neural MLP para reconhecer números
-                escritos à mão e descubra como diferentes parâmetros
-                influenciam o aprendizado.
-            </p>
-        </section>
+        <!-- desafio supervisionado -->
+        <div id="supervised-view">
 
-        <section class="lab-grid">
+            <section class="intro">
+                <span class="section-label">DESAFIO 01 - APRENDIZADO SUPERVISIONADO</span>
+                <h2>Reconhecimento de dígitos</h2>
+                <p>
+                    Treine uma rede neural MLP para reconhecer números
+                    escritos à mão e descubra como diferentes parâmetros
+                    influenciam o aprendizado.
+                </p>
+            </section>
 
-            <div class="panel">
-                <h3>01. Experimento</h3>
-                <p>Imagem de entrada da base de teste</p>
-
-                <div id="digit-display">
-                    A imagem aparecerá aqui
+            <section class="panel data-organization">
+            <div class="som-heading">
+                <div>
+                    <span class="som-mini-label">ENTENDA OS DADOS</span>
+                    <h3>Como os dados se organizam?</h3>
                 </div>
-
-                <button id="classify-btn" type="button"
-                    onclick="window.classifyDigit()" disabled>
-                    Classificar próxima imagem
-                </button>
+                <span class="som-type">ENTRADA DA REDE</span>
             </div>
-
-            <div class="panel">
-                <h3>02. Estrutura da rede</h3>
-
-                <div id="network-display">
-                    A arquitetura da MLP aparecerá aqui
-                </div>
-            </div>
-
-        </section>
-
-        <section class="panel training">
-            <h3>03. Treinamento da rede</h3>
-
-            <div class="parameters">
-                <h4>Configurações do modelo</h4>
-
-                <div class="parameter-grid">
-
-                    <div class="parameter">
-                        <label for="epochs">Épocas de treinamento</label>
-                        <input type="range" id="epochs"
-                            min="5" max="50" step="5" value="20">
-                        <span id="epochs-value">20</span>
-                    </div>
-
-                    <div class="parameter">
-                        <label for="neurons">Neurônios na camada oculta</label>
-                        <input type="range" id="neurons"
-                            min="8" max="128" step="8" value="32">
-                        <span id="neurons-value">32</span>
-                    </div>
-
-                    <div class="parameter">
-                        <label for="learning-rate">Taxa de aprendizado</label>
-                        <select id="learning-rate">
-                            <option value="0.0001">0.0001</option>
-                            <option value="0.001" selected>0.001</option>
-                            <option value="0.01">0.01</option>
-                        </select>
-                    </div>
-
-                    <div class="parameter">
-                        <label for="activation">Função de ativação</label>
-                        <select id="activation">
-                            <option value="relu" selected>ReLU</option>
-                            <option value="tanh">Tanh</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <button id="train-btn" type="button"
-                    onclick="window.trainModel()" disabled>
-                    Treinar rede neural
-                </button>
-            </div>
-
-            <div class="metrics">
-                <div class="metric">
-                    <span>Acurácia no teste</span>
-                    <strong id="accuracy">--</strong>
-                </div>
-
-                <div class="metric">
-                    <span>Loss no teste</span>
-                    <strong id="loss">--</strong>
-                </div>
-            </div>
-
-            <div id="training-chart">
-                O gráfico de treinamento aparecerá aqui.
-            </div>
-        </section>
-
-        <section class="panel results">
-            <h3>04. Resultado da classificação</h3>
-
-            <div id="prediction">
-                Carregando base de dados...
-            </div>
-        </section>
-
-        <section class="panel test-performance">
-            <h3>05. Desempenho nos testes</h3>
 
             <p>
-                Acompanhe os resultados da rede conforme novas imagens
-                são classificadas.
+                Cada imagem é representada por uma matriz de 8 × 8 pixels, em que cada pixel possui um valor que indica sua intensidade. Essa matriz é transformada em uma sequência de 64 números, que serve como entrada para a rede neural. A partir desses valores, a rede aprende a identificar padrões e reconhecer os dígitos de 0 a 9.
             </p>
 
-            <div class="metrics test-metrics">
+            </section>
 
-                <div class="metric">
-                    <span>Imagens testadas</span>
-                    <strong id="test-count">0</strong>
+            <section class="lab-grid">
+
+                <div class="panel">
+                    <h3>01. Experimento</h3>
+                    <p>Imagem de entrada da base de teste</p>
+
+                    <div id="digit-display">
+                        A imagem aparecerá aqui
+                    </div>
+
+                    <button id="classify-btn" type="button"
+                        onclick="window.classifyDigit()" disabled>
+                        Classificar próxima imagem
+                    </button>
                 </div>
 
-                <div class="metric">
-                    <span>Acertos</span>
-                    <strong id="correct-count">0</strong>
+                                <div class="panel">
+                    <h3>02. Estrutura da rede</h3>
+
+                    <div id="network-display">
+                        A arquitetura da MLP aparecerá aqui
+                    </div>
                 </div>
 
-                <div class="metric">
-                    <span>Erros</span>
-                    <strong id="error-count">0</strong>
+            </section>
+
+
+            </section>
+
+            <section class="panel training">
+                <h3>03. Treinamento da rede</h3>
+
+                <div class="parameters">
+                    <h4>Configurações do modelo</h4>
+
+                    <div class="parameter-grid">
+
+                        <div class="parameter">
+                            <label for="epochs">Épocas de treinamento</label>
+                            <input type="range" id="epochs"
+                                min="5" max="50" step="5" value="20">
+                            <span id="epochs-value">20</span>
+                        </div>
+
+                        <div class="parameter">
+                            <label for="neurons">Neurônios na camada oculta</label>
+                            <input type="range" id="neurons"
+                                min="8" max="128" step="8" value="32">
+                            <span id="neurons-value">32</span>
+                        </div>
+
+                        <div class="parameter">
+                            <label for="learning-rate">Taxa de aprendizado</label>
+                            <select id="learning-rate">
+                                <option value="0.0001">0.0001</option>
+                                <option value="0.001" selected>0.001</option>
+                                <option value="0.01">0.01</option>
+                            </select>
+                        </div>
+
+                        <div class="parameter">
+                            <label for="activation">Função de ativação</label>
+                            <select id="activation">
+                                <option value="relu" selected>ReLU</option>
+                                <option value="tanh">Tanh</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button id="train-btn" type="button"
+                        onclick="window.trainModel()" disabled>
+                        Treinar rede neural
+                    </button>
                 </div>
 
-                <div class="metric">
-                    <span>Acurácia acumulada</span>
-                    <strong id="cumulative-accuracy">0%</strong>
+                <div class="metrics">
+                    <div class="metric">
+                        <span>Acurácia no teste</span>
+                        <strong id="accuracy">--</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Loss no teste</span>
+                        <strong id="loss">--</strong>
+                    </div>
                 </div>
 
-            </div>
+                <div id="training-chart">
+                    O gráfico de treinamento aparecerá aqui.
+                </div>
+            </section>
 
-            <div class="test-chart-area">
-                <h4>Evolução da acurácia</h4>
+            <section class="panel results">
+                <h3>04. Resultado da classificação</h3>
 
-                <div id="test-progress-chart">
-                    O gráfico será atualizado conforme as imagens forem classificadas.
+                <div id="prediction">
+                    Carregando base de dados...
+                </div>
+            </section>
+
+            <section class="panel test-performance">
+                <h3>05. Desempenho nos testes</h3>
+
+                <p>
+                    Acompanhe os resultados da rede conforme novas imagens
+                    são classificadas.
+                </p>
+
+                <div class="metrics test-metrics">
+
+                    <div class="metric">
+                        <span>Imagens testadas</span>
+                        <strong id="test-count">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Acertos</span>
+                        <strong id="correct-count">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Erros</span>
+                        <strong id="error-count">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Acurácia acumulada</span>
+                        <strong id="cumulative-accuracy">0%</strong>
+                    </div>
+
+                </div>
+
+                <div class="test-chart-area">
+                    <h4>Evolução da acurácia</h4>
+
+                    <div id="test-progress-chart">
+                        O gráfico será atualizado conforme as imagens forem classificadas.
+                    </div>
+
+                    <p class="chart-description">
+                        A acurácia acumulada considera a proporção de acertos
+                        entre todas as imagens classificadas até o momento.
+                    </p>
+                </div>
+
+                <button id="reset-tests-btn"
+                    class="secondary-btn"
+                    type="button"
+                    disabled>
+                    Reiniciar testes
+                </button>
+
+            </section>
+
+        </div>
+
+        <!-- desafio nao supervisionado -->
+        <div id="unsupervised-view" hidden>
+
+            <section class="intro">
+                <span class="section-label">DESAFIO 02 - APRENDIZADO NÃO SUPERVISIONADO</span>
+                <h2>Self-Organizing Map (SOM)</h2>
+                <p>
+                    Explore como uma rede neural pode organizar dados
+                    semelhantes em um mapa, identificando padrões e
+                    agrupamentos sem receber respostas previamente.
+                </p>
+            </section>
+
+            <section class="panel som-intro-panel">
+                <div class="som-heading">
+                    <div>
+                        <span class="som-mini-label">EXPERIMENTO INTERATIVO</span>
+                        <h3>Como os dados se organizam?</h3>
+                    </div>
+                    <span class="som-type">NÃO SUPERVISIONADO</span>
+                </div>
+
+                <p>
+                    Nesta experiência, a rede aprende a organizar alimentos
+                    de acordo com suas características nutricionais.
+                    Cada região do mapa representa padrões encontrados
+                    nos dados, sem utilizar as categorias como respostas
+                    durante o treinamento.
+                </p>
+            </section>
+
+            <section class="panel">
+                <h3>01. Configuração da rede</h3>
+                <p>
+                    Escolha a estrutura do mapa e os parâmetros que
+                    influenciam o processo de organização.
+                </p>
+
+                <div class="parameters som-parameters">
+                    <h4>Parâmetros do experimento</h4>
+
+                    <div class="parameter-grid">
+
+                        <div class="parameter">
+                            <label for="som-grid-size">Tamanho do mapa</label>
+                            <select id="som-grid-size">
+                                <option value="5">5 × 5</option>
+                                <option value="10" selected>10 × 10</option>
+                                <option value="15">15 × 15</option>
+                            </select>
+                        </div>
+
+                        <div class="parameter">
+                            <label for="som-learning-rate">Taxa de aprendizado</label>
+                            <select id="som-learning-rate">
+                                <option value="0.1">0.1</option>
+                                <option value="0.3" selected>0.3</option>
+                                <option value="0.5">0.5</option>
+                            </select>
+                        </div>
+
+                        <div class="parameter">
+                            <label for="som-iterations">Iterações de treinamento</label>
+                            <select id="som-iterations">
+                                <option value="2000">2.000</option>
+                                <option value="5000" selected>5.000</option>
+                                <option value="10000">10.000</option>
+                            </select>
+                        </div>
+
+                        <div class="parameter">
+                            <label for="som-radius">Raio inicial da vizinhança</label>
+                            <select id="som-radius">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button id="som-train-btn" type="button">
+                        Treinar mapa SOM
+                    </button>
+
+                    <button id="som-reset-btn"
+                        class="secondary-btn"
+                        type="button"
+                        disabled>
+                        Reiniciar experimento
+                    </button>
+
+                    <div id="som-status" class="som-status" aria-live="polite">
+                        Aguardando início do treinamento.
+                    </div>
+
+                    <div class="som-progress-track">
+                        <div id="som-progress-bar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>02. Arquitetura da SOM</h3>
+                <p>
+                    Diferentemente da MLP, a SOM organiza seus neurônios
+                    em uma grade. Durante o treinamento, neurônios
+                    próximos ao vencedor também são ajustados.
+                </p>
+
+                <div id="som-architecture" class="som-architecture">
+                    Configure e treine a rede para visualizar sua arquitetura.
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>03. Visualização do mapa</h3>
+                <p>
+                    Observe como os neurônios se organizam e quais regiões
+                    apresentam padrões semelhantes.
+                </p>
+
+                <div class="som-map-grid">
+
+                    <div class="som-visual">
+                        <div class="som-visual-heading">
+                            <h4>Mapa de ativação</h4>
+                            <span>Distribuição dos alimentos</span>
+                        </div>
+
+                        <div id="som-activation-map" class="som-map">
+                            O mapa de ativação aparecerá aqui.
+                        </div>
+                    </div>
+
+                    <div class="som-visual">
+                        <div class="som-visual-heading">
+                            <h4>U-Matrix</h4>
+                            <span>Distância entre neurônios vizinhos</span>
+                        </div>
+
+                        <div id="som-umatrix" class="som-map">
+                            A U-Matrix aparecerá aqui.
+                        </div>
+                    </div>
+
                 </div>
 
                 <p class="chart-description">
-                    A acurácia acumulada considera a proporção de acertos
-                    entre todas as imagens classificadas até o momento.
+                    Na U-Matrix, regiões com maiores distâncias entre
+                    neurônios podem indicar fronteiras entre agrupamentos.
                 </p>
-            </div>
+            </section>
 
-            <button id="reset-tests-btn"
-                class="secondary-btn"
-                type="button"
-                disabled>
-                Reiniciar testes
-            </button>
+            <section class="panel">
+                <h3>04. Desempenho do treinamento</h3>
+                <p>
+                    Analise métricas que ajudam a avaliar a organização
+                    produzida pela rede.
+                </p>
 
-        </section>
+                <div class="metrics som-metrics">
+
+                    <div class="metric">
+                        <span>Erro de quantização</span>
+                        <strong id="som-quantization">--</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Erro topográfico</span>
+                        <strong id="som-topographic">--</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Neurônios ativados</span>
+                        <strong id="som-active-neurons">--</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Tempo de treinamento</span>
+                        <strong id="som-training-time">--</strong>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>05. Explorando os agrupamentos</h3>
+                <p>
+                    Selecione uma região do mapa para investigar os alimentos
+                    associados aos neurônios e observar seus padrões.
+                </p>
+
+                <div id="som-cluster-details" class="som-cluster-details">
+                    Treine o mapa e selecione uma região para explorar os agrupamentos.
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>06. Comparação de arquiteturas</h3>
+                <p>
+                    Compare como diferentes tamanhos de mapa podem
+                    influenciar a organização dos dados.
+                </p>
+
+                <button id="som-compare-btn" type="button" disabled>
+                    Comparar tamanhos de mapa
+                </button>
+
+                <div id="som-comparison" class="som-comparison">
+                    Os resultados da comparação aparecerão aqui.
+                </div>
+            </section>
+
+        </div>
 
     </main>
 
