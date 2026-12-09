@@ -31,6 +31,7 @@ O laboratório reúne dois desafios que exploram diferentes abordagens de aprend
 </td>
 <td width="50%" valign="top">
   <h3>02 | Aprendizado não supervisionado</h3>
+
   Um experimento voltado à identificação de padrões e estruturas presentes nos dados, sem depender de respostas previamente identificadas.
   
   <strong>O que explorar?</strong>
@@ -102,15 +103,28 @@ O laboratório funciona diretamente no navegador:
 ```text
 neural-network-lab/
 ├── data/
+│   ├── tbca_som.csv
 │   └── digits.json
 │
 ├── index.html
 ├── style.css
 ├── script.js
-├── prepare_data.py
+├── prep_data.py
 └── README.md
 ```
 
+### Dados do experimento SOM
+
+O arquivo [`data/tbca_som.csv`](./data/tbca_som.csv) alimenta o desafio não supervisionado de mapa auto-organizável (SOM). Sua fonte imediata é o projeto [`raul-rznd/web-scraping-tbca`](https://github.com/raul-rznd/web-scraping-tbca), que extrai dados da **Tabela Brasileira de Composição de Alimentos (TBCA)** e os disponibiliza em JSON no arquivo `alimentos.txt`. Depois, o grupo CNV filtrou os registros para retirar receitas e alimentos compostos. A TBCA é desenvolvida de forma integrada pela rede BRASILFOODS, Universidade de São Paulo (USP) e Food Research Center (FoRC); consulte também a [página oficial da TBCA](https://www.tbca.net.br/).
+
+O `tbca_som.csv` contém 2.556 alimentos e 63 colunas; as 37 colunas com prefixo `n_` são as variáveis nutricionais usadas como entrada da SOM.
+
+
+**Normalização:** na preparação da base pelo grupo CNV, os 37 campos `n_` foram normalizados pelo método min-max. A aplicação usa esses valores como estão no CSV e não repete a normalização.
+
+Os campos `grupo` e `descricao` são mantidos para identificar e apresentar os alimentos; não são entradas da SOM.
+
+O arquivo `data/digits.json` é independente: `prep_data.py` o gera a partir do conjunto `load_digits` do scikit-learn, divide treino e teste e divide os valores dos pixels por 16 para colocá-los entre 0 e 1.
 
 #
 
