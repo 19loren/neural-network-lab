@@ -118,11 +118,13 @@ The lab runs directly in your browser:
 neural-network-lab/
 ├── data/
 │   ├── tbca_som.csv
+│   ├── tbca_som.csv
 │   └── digits.json
 │
 ├── index.html
 ├── style.css
 ├── script.js
+├── prep_data.py
 ├── prep_data.py
 └── README.md
 ```
