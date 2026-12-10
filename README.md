@@ -1,121 +1,156 @@
 # 🧠 NEURAL NETWORK LAB
 
-## ✦ Sobre o workshop
+## ✦ About the workshop
 
-O Neural Network Lab foi desenvolvido como parte do workshop desenvolvido para a Residência em IA do Instituto de Pesquisas Eldorado, com a proposta de aproximar os participantes dos conceitos de Inteligência Artificial e Aprendizado de Máquina por meio de experiências práticas.
+The Neural Network Lab was developed as part of an AI workshop created by **Loren Tavolaro and Marília Themer** for the AI Residency Program at Instituto de Pesquisas Eldorado, with the goal of introducing participants to Artificial Intelligence and Machine Learning concepts through hands-on experiences.
 
-Mais do que apresentar conceitos teóricos, queremos que você tenha a oportunidade de experimentar, testar possibilidades e observar como diferentes modelos aprendem a partir dos dados.
+Rather than simply presenting theoretical concepts, we want participants to have the opportunity to experiment, test different possibilities, and observe how models learn from data.
 
-**A proposta é simples:** aprender fazendo.
+**The idea is simple:** learning by doing.
 
 #
 
-## ✦ Explore os desafios
+## ✦ Explore the challenges
 
-O laboratório reúne dois desafios que exploram diferentes abordagens de aprendizado de máquina:
+The lab features two challenges exploring different approaches to machine learning:
 
 <table>
+
   <tr>
+
     <td width="50%" valign="top">
-      <h3>01 | Aprendizado supervisionado</h3>
-      Uma rede neural será treinada para reconhecer números escritos à mão.
-  Você poderá modificar parâmetros, acompanhar o treinamento e testar a capacidade do modelo de identificar imagens.
-      
-  <strong>O que explorar?</strong>
-  <ul>
-    <li>Treinamento de uma rede neural MLP</li>
-    <li>Funções de ativação</li>
-    <li>Épocas e taxa de aprendizado</li>
-    <li>Acurácia e perda</li>
-  </ul>
-</td>
-<td width="50%" valign="top">
-  <h3>02 | Aprendizado não supervisionado</h3>
-  Um experimento voltado à identificação de padrões e estruturas presentes nos dados, sem depender de respostas previamente identificadas.
-  
-  <strong>O que explorar?</strong>
-  <ul>
-    <li>Aprendizado a partir dos dados</li>
-    <li>Identificação de padrões</li>
-    <li>Comportamento do algoritmo</li>
-    <li>Análise dos resultados</li>
-  </ul>
-</td>
+
+      <h3>01 | Supervised Learning</h3>
+
+      A neural network will be trained to recognize handwritten digits.
+
+      You can modify parameters, monitor the training process, and test the model's ability to identify images.
+
+      <strong>What can you explore?</strong>
+
+      <ul>
+
+        <li>MLP neural network training</li>
+
+        <li>Activation functions</li>
+
+        <li>Epochs and learning rate</li>
+
+        <li>Accuracy and loss</li>
+
+      </ul>
+
+    </td>
+
+    <td width="50%" valign="top">
+
+      <h3>02 | Unsupervised Learning</h3>
+
+      An experiment focused on identifying patterns and structures within data, without relying on predefined labels.
+
+      <strong>What can you explore?</strong>
+
+      <ul>
+
+        <li>Learning from data</li>
+
+        <li>Pattern identification</li>
+
+        <li>Algorithm behavior</li>
+
+        <li>Results analysis</li>
+
+      </ul>
+
+    </td>
+
   </tr>
+
 </table>
 
 #
 
-## ✦ Sua experiência no laboratório
+## ✦ Your experience in the lab
+The experience was designed to encourage active participation at every stage of the learning process.
 
-A experiência foi pensada para que você participe ativamente de cada etapa do processo.
-
-**01. Escolha um desafio**
-
-Selecione a abordagem de aprendizado de máquina que deseja explorar.
-
-**02. Configure o modelo**
-
-Experimente os parâmetros disponíveis e observe como suas escolhas podem influenciar o comportamento do algoritmo.
-
-**03. Execute o treinamento**
-
-Acompanhe o processo de aprendizagem e veja como o modelo evolui.
-
-**04. Teste os resultados**
-
-Utilize o modelo treinado para realizar classificações ou explorar os padrões encontrados.
-
-**05. Analise o desempenho**
-
-Observe as métricas, compare os resultados e entenda o que aconteceu durante o experimento.
-
-Não existe apenas uma configuração possível. Experimente, compare e descubra como suas escolhas influenciam os resultados!
+**01. Choose a challenge**
+Select the machine learning approach you want to explore.
+**02. Configure the model**
+Experiment with the available parameters and observe how your choices can influence the algorithm's behavior.
+**03. Run the training**
+Follow the learning process and see how the model evolves.
+**04. Test the results**
+Use the trained model to perform classifications or explore the patterns it has identified.
+**05. Analyze performance**
+Observe the metrics, compare results, and understand what happened during the experiment.
+There is no single correct configuration. Experiment, compare, and discover how your choices influence the results!
 
 #
 
-## ✦ Como acessar?
-
-O laboratório funciona diretamente no navegador:
-
+## ✦ How to access
+The lab runs directly in your browser:
 
 <p align="center">
   <a href="https://19loren.github.io/neural-network-lab/">
+
     <img
-      src="https://img.shields.io/badge/ACESSAR%20LABORAT%C3%93RIO-4263eb?style=for-the-badge&labelColor=4263eb"
-      alt="Acessar laboratório"
+
+      src="https://img.shields.io/badge/ACCESS%20THE%20LAB-4263eb?style=for-the-badge&labelColor=4263eb"
+
+      alt="Access the lab"
+
       style="border-radius: 12px;"
+
     >
   </a>
 </p>
 
-
-1. Clique no botão acima.
-2. Aguarde o carregamento da plataforma.
-3. Escolha um dos desafios.
-4. Comece a explorar!
+1. Click the button above.
+2. Wait for the platform to load.
+3. Choose one of the challenges.
+4. Start exploring!
 
 #
 
-## ✦ Estrutura do projeto
+## ✦ Project structure
 
 ```text
 neural-network-lab/
 ├── data/
+│   ├── tbca_som.csv
 │   └── digits.json
 │
 ├── index.html
 ├── style.css
 ├── script.js
-├── prepare_data.py
+├── prep_data.py
 └── README.md
 ```
 
+### SOM experiment data
+
+The [`data/tbca_som.csv`](./data/tbca_som.csv) file provides the dataset for the unsupervised learning challenge based on Self-Organizing Maps (SOM).
+
+Its immediate source is the [`raul-rznd/web-scraping-tbca`](https://github.com/raul-rznd/web-scraping-tbca) project, which extracts data from the **Brazilian Food Composition Table (TBCA)** and makes it available in JSON format through the `alimentos.txt` file. The CNV group then filtered the records to remove recipes and composite foods.
+
+The TBCA is jointly developed through the BRASILFOODS network, the University of São Paulo (USP), and the Food Research Center (FoRC). For more information, visit the [official TBCA website](https://www.tbca.net.br/).
+
+The `tbca_som.csv` file contains 2,556 food items and 63 columns. The 37 columns prefixed with `n_` correspond to the nutritional variables used as SOM inputs.
+
+**Normalization:** during the dataset preparation process by the CNV group, the 37 `n_` fields were normalized using the min-max method. The application uses these values as provided in the CSV file and does not perform normalization again.
+
+The `grupo` and `descricao` fields are retained to identify and display food items; they are not used as SOM inputs.
+
+The `data/digits.json` file is independent. It is generated by `prep_data.py` from the scikit-learn `load_digits` dataset, split into training and test sets, with pixel values divided by 16 to scale them between 0 and 1.
 
 #
 
-## ✦ Sobre o desenvolvimento
+## ✦ About the development
 
-Projeto desenvolvido por Loren Tavolaro [@19loren](https://github.com/19loren) e Marília Themer [mfloriamthemer-code](https://github.com/mfloriamthemer-code).
+The Neural Network Lab workshop was developed by **Loren Tavolaro** and **Marília Themer** as part of the AI Residency Program at Instituto de Pesquisas Eldorado.
 
-Nosso objetivo é tornar o aprendizado sobre redes neurais mais acessível, aproximando a teoria da prática e incentivando a experimentação.
+The interactive web platform was designed and developed by **Loren Tavolaro**.
+
+GitHub: [@19loren](https://github.com/19loren) | [@mfloriamthemer-code](https://github.com/mfloriamthemer-code)
+
+Our goal is to make neural network learning more accessible by bringing theory and practice closer together and encouraging experimentation.
